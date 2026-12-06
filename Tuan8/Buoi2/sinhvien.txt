@@ -1,0 +1,16 @@
+SV001
+Nguyen Van An
+20
+8.5
+SV002
+Tran Thi Binh
+21
+7.8
+SV003
+Le Hoang Cuong
+19
+9
+342
+nguyen van b
+49
+6

@@ -19,6 +19,7 @@ Chương trình có menu lặp lại cho tới khi chọn Thoát:
 
 3. Tìm kiếm sinh viên:
    - Tìm chính xác theo mã sinh viên.
+   - Tìm gần đúng theo tên, không phân biệt chữ hoa và chữ thường.
 
 4. Sửa thông tin sinh viên:
    - Nhập maSV cần sửa.
@@ -79,6 +80,35 @@ int timViTriTheoMa(const SinhVien ds[], int n, const string &ma)
         }
     }
     return -1;
+}
+
+string chuyenThanhChuThuong(string xau)
+{
+    for (int i = 0; i < (int)xau.length(); i++)
+    {
+        if (xau[i] >= 'A' && xau[i] <= 'Z')
+        {
+            xau[i] = xau[i] - 'A' + 'a';
+        }
+    }
+    return xau;
+}
+
+int timDanhSachTheoTen(const SinhVien ds[], int n, const string &ten, SinhVien ketQua[])
+{
+    string tenCanTim = chuyenThanhChuThuong(ten);
+    int soKetQua = 0;
+
+    for (int i = 0; i < n; i++)
+    {
+        string tenSinhVien = chuyenThanhChuThuong(ds[i].hoTen);
+        if (tenSinhVien.find(tenCanTim) != string::npos)
+        {
+            ketQua[soKetQua] = ds[i];
+            soKetQua++;
+        }
+    }
+    return soKetQua;
 }
 
 void themSinhVien(SinhVien ds[], int &n)
@@ -228,6 +258,15 @@ void xoaSinhVien(SinhVien ds[], int &n)
         return;
     }
 
+    cout << "Nhap OK de xac nhan xoa: ";
+    string xacNhan;
+    getline(cin, xacNhan);
+    if (chuyenThanhChuThuong(xacNhan) != "ok")
+    {
+        cout << "Da huy xoa sinh vien.\n";
+        return;
+    }
+
     for (int i = viTri; i < n - 1; i++)
     {
         ds[i] = ds[i + 1];
@@ -238,6 +277,46 @@ void xoaSinhVien(SinhVien ds[], int &n)
 
 int main()
 {
+    const string taiKhoanDung = "admin";
+    const string matKhauDung = "123456";
+    int soLanSai = 0;
+    bool dangNhapThanhCong = false;
+
+    while (soLanSai < 4 && !dangNhapThanhCong)
+    {
+        string taiKhoanNhap;
+        string matKhauNhap;
+
+        cout << "Nhap tai khoan: ";
+        getline(cin, taiKhoanNhap);
+        cout << "Nhap mat khau: ";
+        getline(cin, matKhauNhap);
+
+        if (taiKhoanNhap == taiKhoanDung && matKhauNhap == matKhauDung)
+        {
+            dangNhapThanhCong = true;
+            cout << "Dang nhap thanh cong.\n";
+        }
+        else
+        {
+            soLanSai++;
+            if (soLanSai == 4)
+            {
+                cout << "Dang nhap sai 4 lan - da thoat chuong trinh.\n";
+            }
+            else
+            {
+                cout << "Tai khoan hoac mat khau khong dung. Con "
+                     << 4 - soLanSai << " lan thu.\n";
+            }
+        }
+    }
+
+    if (!dangNhapThanhCong)
+    {
+        return 0;
+    }
+
     SinhVien ds[100];
     int n = 3;
 
@@ -271,17 +350,47 @@ int main()
 
         case 3:
         {
-            cout << "Nhap ma sinh vien: ";
-            string maSV;
-            getline(cin, maSV);
-            int viTri = timViTriTheoMa(ds, n, maSV);
-            if (viTri == -1)
+            cout << "1. Tim theo ma sinh vien\n";
+            cout << "2. Tim gan dung theo ten\n";
+            cout << "Lua chon: ";
+            int kieuTim;
+            cin >> kieuTim;
+            cin.ignore();
+
+            if (kieuTim == 1)
             {
-                cout << "Khong tim thay sinh vien.\n";
+                cout << "Nhap ma sinh vien: ";
+                string maSV;
+                getline(cin, maSV);
+                int viTri = timViTriTheoMa(ds, n, maSV);
+                if (viTri == -1)
+                {
+                    cout << "Khong tim thay sinh vien.\n";
+                }
+                else
+                {
+                    hienThiDanhSach(&ds[viTri], 1);
+                }
+            }
+            else if (kieuTim == 2)
+            {
+                cout << "Nhap ten can tim: ";
+                string ten;
+                getline(cin, ten);
+                SinhVien ketQua[100];
+                int soKetQua = timDanhSachTheoTen(ds, n, ten, ketQua);
+                if (soKetQua == 0)
+                {
+                    cout << "Khong tim thay sinh vien.\n";
+                }
+                else
+                {
+                    hienThiDanhSach(ketQua, soKetQua);
+                }
             }
             else
             {
-                hienThiDanhSach(&ds[viTri], 1);
+                cout << "Lua chon khong hop le.\n";
             }
             break;
         }

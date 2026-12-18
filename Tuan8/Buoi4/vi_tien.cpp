@@ -16,9 +16,10 @@ class ViTien
 {
 private:
     string chuVi;
-    int soDu;
+    
 
 public:
+    int soDu;
     ViTien(string ten = "", int tien = 0)
     {
         chuVi = ten;
@@ -54,8 +55,8 @@ public:
 int main()
 {
     ViTien v("An", 50000);
-
-    v.setSoDu(-10000);
+    v.soDu = 100000;
+    // v.setSoDu(100000); 
     cout << "So du: " << v.getSoDu() << endl;
 
     return 0;
